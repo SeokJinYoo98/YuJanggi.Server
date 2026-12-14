@@ -1,0 +1,94 @@
+@page
+@model Dashboard.Pages.IndexModel
+@{
+    var max = Math.Max(1, Model.Days.Values.DefaultIfEmpty().Max());
+}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유장기 · 접속 로그</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#17293c;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav div{width:min(1120px,93%);margin:auto}nav{background:#13293e;color:white;padding:16px 0;font-weight:700}
+nav span{color:#65e1ce;margin-right:12px}small{color:#586b7e;font-size:13px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:32px 0 20px}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-1px}h2{font-size:17px}section{background:white;border:1px solid #dce3eb;border-radius:14px;padding:22px;margin-bottom:16px}
+.summary{display:flex;align-items:baseline;gap:12px}strong{font-size:26px;color:#08756b}
+.chart{display:grid;grid-template-columns:repeat(7,1fr);gap:2%;margin-top:12px;text-align:center}
+.track{height:162px;display:flex;flex-direction:column;justify-content:end;align-items:center;border-bottom:1px solid #cbd6df;background:repeating-linear-gradient(to top,transparent 0 39px,#eef2f6 39px 40px)}
+.bar{background:#108879;width:48%;max-width:64px;border-radius:5px 5px 0 0}
+.missing{color:#65778a;font-size:13px;background:repeating-linear-gradient(135deg,#f5f7fa 0 5px,#e9eef2 5px 7px);padding:4px 6px;border-radius:4px;margin-bottom:7px}
+.chart small{display:block;margin-top:8px}table{width:100%;border-collapse:collapse;margin-top:14px;text-align:left;white-space:nowrap}
+th,td{padding:12px;border-bottom:1px solid #edf0f4}th{background:#f4f7fa;color:#53667a;font-size:13px}
+th:first-child{width:25%}th:nth-child(2),td:nth-child(2){text-align:right;width:14%;padding-right:4%;font-weight:700}
+code{font-size:14px;color:#096c62}p{color:#53667a;font-size:13px;margin-top:15px}
+.result{position:relative}.result:hover,.result:has(details[open]){background:#edf9f6}
+summary{cursor:pointer;color:#08685f;font-weight:650}summary::after{content:"";position:absolute;inset:0}
+.result:focus-within{outline:2px solid #108879;outline-offset:-2px}
+.result td:last-child,.evidence{white-space:normal;overflow-wrap:anywhere}
+.result:not(:has(details[open])) + .evidence{display:none}
+.evidence td{background:#f7fafc;padding:16px 22px;border-left:3px solid #108879}
+h3{margin:0 0 12px;font-size:15px}dl{display:grid;grid-template-columns:110px 1fr;gap:10px;margin:0;font-size:14px}
+dt{font-weight:650}dd{margin:0;color:#405569}.bytes{display:inline-block;background:#e2f3ee;padding:4px 9px;border-radius:5px;white-space:pre-wrap}
+@@media(max-width:640px){th,td{padding:10px 4px;font-size:13px}dl{display:block}dt{margin-top:10px}.evidence td{padding:12px}.bytes{font-size:12px}}
+@@media(max-width:640px){section{padding:12px}.summary{margin-top:10px}.chart{font-size:12px;gap:2px}.missing{font-size:11px;padding:3px 1px}.chart small{font-size:11px}header{margin:18px 0 12px}}
+</style>
+</head>
+<body>
+<nav><div><span>將</span>유장기　/　서버 관제</div></nav>
+<main>
+<header><div><h1>본문 길이 검증 오류</h1>
+<small>@Model.Start.ToString("yyyy.MM.dd") – @Model.End.ToString("yyyy.MM.dd") · KST</small></div>
+<div class="summary"><small>수집 @Model.Days.Count / 7일</small>
+<strong>@(Model.Days.Count == 0 ? "미수집" : $"수신 오류 {Model.Days.Values.Sum():N0}건")</strong></div></header>
+<section><h2>일별 수신 오류</h2>
+<div class="chart">
+@for (var i = 0; i < 7; ++i)
+{
+    var day = Model.Start.AddDays(i);
+    <div><div class="track">
+    @if (Model.Days.TryGetValue(day, out var hits))
+    {
+        <b>@hits.ToString("N0")</b>
+        <div class="bar" style="height:@(hits == 0 ? 0 : Math.Max(2, (int)(125d * hits / max)))px"></div>
+    }
+    else { <span class="missing">미수집</span> }
+    </div><small>@day.ToString("MM.dd")</small></div>
+}
+</div>
+@if (Model.Days.Count > 0)
+{
+    <p>같은 기간 별도 집계　송신 오류 @(Model.Sent.ToString("N0"))건 · 출처 미확인 @(Model.Unknown.ToString("N0"))건</p>
+}
+</section>
+<section><h2>수신 오류 TOP 5</h2>
+@if (Model.Top.Count > 0) { <small>행을 선택하면 해석 근거를 확인할 수 있습니다.</small> }
+<table><thead><tr><th>수신 값</th><th>횟수</th><th>해석</th></tr></thead>
+<tbody>
+@foreach (var row in Model.Top)
+{
+<tr class="result">
+    <td><details><summary aria-controls="why-@row.Value">@row.Value</summary></details></td>
+    <td>@(row.Count.ToString("N0"))회</td>
+    <td>@row.Meaning</td>
+</tr>
+<tr class="evidence" id="why-@row.Value"><td colspan="3">
+    <h3>어떻게 알아냈나</h3>
+    <dl>
+        <dt>수신 판정 근거</dt>
+        <dd>예외 스택에 <code>MessageFramer.DecodeBodyLength</code>가 있어 수신 중 발생한 오류로 분류했습니다.</dd>
+        <dt>변환 방식</dt>
+        <dd>유장기 서버는 앞 4바이트를 빅엔디언 정수로 읽고 본문 길이가 허용 범위를 벗어나면 오류를 기록합니다.
+            서버 코드의 <code>ReadInt32BigEndian</code>과 같은 바이트 순서로 정수를 다시 써서 원래 4바이트를 복원했습니다.</dd>
+        <dt>해석 근거</dt>
+        <dd><code class="bytes">@row.Value → @row.Bytes.Hex → @row.Bytes.Characters</code>
+            <br /><small>가운데는 16진수, 오른쪽은 ASCII 문자입니다. ␠는 공백, ·는 표시할 수 없는 바이트입니다.</small></dd>
+        <dt>판단 범위</dt>
+        <dd>@row.Match<br />@row.Limit</dd>
+    </dl>
+</td></tr>
+}
+</tbody></table>
+@if (Model.Top.Count == 0) { <p>@(Model.Days.Count == 0 ? "수집된 날짜가 없습니다." : "수집한 로그에 수신 오류가 없습니다.")</p> }
+</section></main></body></html>

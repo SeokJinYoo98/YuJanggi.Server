@@ -1,0 +1,10 @@
+[Unit]
+Description=Aggregate previous YuJanggi day at 00:10 KST
+
+[Timer]
+OnCalendar=*-*-* 00:10:00 Asia/Seoul
+Persistent=true
+Unit=yujanggi-collector.service
+
+[Install]
+WantedBy=timers.target

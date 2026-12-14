@@ -1,0 +1,5 @@
+*.env
+.env*
+*.jsonl
+!sample.jsonl
+*.pgpass
