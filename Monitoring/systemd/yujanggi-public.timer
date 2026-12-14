@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh YuJanggi public statistics at 00:10 KST
+
+[Timer]
+OnCalendar=*-*-* 00:10:00 Asia/Seoul
+AccuracySec=1s
+Persistent=true
+Unit=yujanggi-public.service
+
+[Install]
+WantedBy=timers.target

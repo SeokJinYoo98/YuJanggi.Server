@@ -1,0 +1,7 @@
+{"__REALTIME_TIMESTAMP":"1797001200000000","MESSAGE":"[Error]: System.IO.InvalidDataException: 유효하지 않은 본문 크기입니다: 1195725856"}
+{"__REALTIME_TIMESTAMP":"1797001201000000","MESSAGE":"[Error]:    at YuJanggi.Protocol.Framing.MessageFramer.DecodeBodyLength(...)"}
+{"__REALTIME_TIMESTAMP":"1797001202000000","MESSAGE":"[Error]: System.IO.InvalidDataException: 유효하지 않은 본문 크기입니다: 1094861636"}
+{"__REALTIME_TIMESTAMP":"1797001202000001","MESSAGE":"[Error]:    at YuJanggi.Protocol.Framing.MessageFramer.DecodeBodyLength(...)"}
+{"__REALTIME_TIMESTAMP":"1797087599000000","MESSAGE":"[Error]: System.IO.InvalidDataException: 유효하지 않은 본문 크기입니다: 1195725856"}
+{"__REALTIME_TIMESTAMP":"1797087599000001","MESSAGE":"[Error]:    at YuJanggi.Protocol.Framing.MessageFramer.DecodeBodyLength(...)"}
+{"__REALTIME_TIMESTAMP":"1797087600000000","MESSAGE":"[Message]: YuJanggi Server started."}

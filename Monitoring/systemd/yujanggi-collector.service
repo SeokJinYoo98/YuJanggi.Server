@@ -1,0 +1,19 @@
+[Unit]
+Description=YuJanggi daily body length error aggregation
+Wants=network-online.target
+After=network-online.target systemd-journald.service
+
+[Service]
+Type=oneshot
+User=yj-monitor
+SupplementaryGroups=systemd-journal
+WorkingDirectory=/opt/yujanggi-monitor/collector
+EnvironmentFile=/etc/yujanggi-monitor/collector.env
+ExecStart=/usr/bin/dotnet /opt/yujanggi-monitor/collector/Collector.dll yesterday --journal
+SuccessExitStatus=3
+TimeoutStartSec=15min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
