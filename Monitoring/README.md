@@ -4,7 +4,7 @@
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dotnetcore/dotnetcore-original.svg" height="40" alt=".NET" title=".NET" />
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" height="40" alt="PostgreSQL" title="PostgreSQL" />
 </p>
-<p align="center">.NET 10 · ASP.NET Core Razor Pages · Npgsql 10.0.3 · Neon PostgreSQL · systemd</p>
+<p align="center">.NET 10 · ASP.NET Core Razor Pages · Npgsql 10.0.3 · PostgreSQL · systemd</p>
 
 # 유장기 접속 로그 관제
 
@@ -14,6 +14,25 @@
 - 날짜별 재집계, 미수집과 오류 0건 구분
 - DB 쓰기 계정과 조회 계정 분리, 웹 인증 필수
 - 게임 서버 코드 및 게임 DB와 독립된 솔루션
+
+## 로그인 없는 공개 페이지
+
+`Monitoring`에서 아래 명령을 실행하고 [로컬 미리보기](http://127.0.0.1:5188/)를 엽니다. 첫 세 명령은 샘플 생성 및 검증용입니다. 이미 생성된 정적 파일을 보려면 마지막 명령만 실행하세요. 미리보기는 Ctrl+C로 중지합니다.
+
+```powershell
+dotnet build Collector
+dotnet run --no-build --project Collector -- --public-sample Public
+python -B VerifyPublic.py
+python -B Preview.py
+```
+
+배포 대상은 `Public/` 아래의 `index.html`, `style.css`, `report.js`, `report.json` 네 파일뿐입니다. 브라우저는 같은 경로의 JSON만 조회합니다. 마지막 집계는 JSON 생성 시각이며 화면은 생성 당시 어제까지 7일을 표시합니다.
+
+### 운영 집계 생성 방법
+
+- 운영 서버의 비공개 출력 디렉터리를 미리 만듭니다. `dotnet Collector.dll --public-journal 출력폴더`는 KST 날짜별로 같은 Collector 분류기를 사용하며 PostgreSQL에 접속하지 않습니다.
+- 파일 입력은 `dotnet Collector.dll --public-files 출력폴더 입력폴더`로 실행합니다. 서비스 전용 `yyyy-MM-dd.jsonl` 파일 7개가 필요합니다. 비어 있는 날은 미수집입니다. 파일 누락, 파싱 오류, 저널 경고 또는 7일 모두 미수집이면 기존 JSON을 유지하고 실패합니다.
+- 공개 전에 대상 기간과 표기를 점검하고 검증한 JSON만 정적 경로로 복사합니다. 서비스 로그, 로컬 설정 및 내부 Dashboard는 배포 대상에서 제외합니다.
 
 ## Windows 개발 환경
 
@@ -55,11 +74,11 @@ dotnet build Monitoring.slnx
 
 ## 전용 DB 준비
 
-로컬에서 데이터를 유지하거나 Neon에 연결하려면 **게임 DB와 분리한 새 관제 DB**를 준비합니다. 역할 이름은 같은 PostgreSQL 클러스터에서 중복될 수 없으므로 전용 클러스터나 별도 Neon 프로젝트를 권장합니다.
+내부 대시보드용 DB를 수동으로 구성할 때는 **게임 DB와 분리한 새 관제 DB**를 준비합니다. 역할 이름은 같은 PostgreSQL 클러스터에서 중복될 수 없으므로 전용 클러스터를 권장합니다.
 
 1. 역할 생성 권한이 있는 소유자로 전용 DB에 접속합니다. psql에서 `\i schema.sql`을 최초 한 번 실행합니다.
 2. psql에서 `\password yj_collector`와 `\password yj_dashboard`를 각각 실행해 서로 다른 비밀번호를 지정합니다. 소유자 계정은 앱에 전달하지 않습니다.
-3. 환경변수에는 Npgsql 키워드 형식으로 Host, Port, Database, Username, Password를 설정합니다. Neon에서는 직접 연결 엔드포인트의 DNS 이름과 SSL Mode=VerifyFull을 사용합니다. 로컬 외의 호스트에는 코드에서도 VerifyFull을 강제합니다.
+3. 환경변수에는 Npgsql 키워드 형식으로 Host, Port, Database, Username, Password를 설정합니다. 로컬 외의 호스트에는 코드에서 VerifyFull을 강제합니다.
 
 | 프로세스 | 환경변수 | 용도 |
 | --- | --- | --- |
