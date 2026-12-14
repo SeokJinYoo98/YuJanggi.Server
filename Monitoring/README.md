@@ -15,6 +15,21 @@
 - DB 쓰기 계정과 조회 계정 분리, 웹 인증 필수
 - 게임 서버 코드 및 게임 DB와 독립된 솔루션
 
+## Windows 개발 환경
+
+`YuJanggi.Server\Monitoring` 폴더에서 실행합니다. 처음 빌드하거나 코드를 바꿨을 때만 중지 상태에서 `dotnet build Monitoring.slnx -c Release`를 실행합니다.
+
+```powershell
+powershell.exe -NoProfile -File .\LocalDev.ps1 Start
+powershell.exe -NoProfile -File .\LocalDev.ps1 CopyPassword
+```
+
+재부팅 후에도 위 두 명령을 사용합니다. Edge에서 [대시보드](http://127.0.0.1:5187/)를 열고 사용자 이름 `monitor`와 복사된 비밀번호를 입력합니다. 붙여넣은 뒤 `Set-Clipboard -Value ''`로 현재 클립보드를 비우세요.
+
+- 중지할 때는 `powershell.exe -NoProfile -File .\LocalDev.ps1 Stop`을 실행합니다. 개발 DB는 유지됩니다. 아래 임시 검증과 웹 포트가 같으므로 검증 전에 중지하세요.
+- 최초 실행은 설치된 PostgreSQL 18로 `%LOCALAPPDATA%\YuJanggi\MonitoringDev`에 전용 클러스터와 Windows 사용자 암호화 설정을 만듭니다. DB는 `127.0.0.1:55487`의 `yj_monitor_dev`만 사용합니다.
+- 최초 실행 후 날짜가 바뀌면 실행 중에 `powershell.exe -NoProfile -File .\LocalDev.ps1 Seed`로 어제까지 7일의 합성 샘플을 다시 집계합니다. 이 개발 DB는 샘플 전용입니다. 수요일은 미수집, 금요일은 수신 0건입니다.
+
 ## 로컬 검증
 
 Windows에서 .NET 10 SDK, PowerShell 7, PostgreSQL 18 실행 파일이 필요합니다. 이 문서의 작업 경로는 `YuJanggi.Server/Monitoring`입니다.
