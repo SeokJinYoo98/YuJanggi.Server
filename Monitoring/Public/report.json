@@ -1,1 +1,1 @@
-{"sample":true,"generatedAt":"2026-12-14T23:12:58.964667+09:00","days":[{"date":"2026-12-07","received":4},{"date":"2026-12-08","received":12},{"date":"2026-12-09","received":null},{"date":"2026-12-10","received":7},{"date":"2026-12-11","received":0},{"date":"2026-12-12","received":15},{"date":"2026-12-13","received":9}],"sent":3,"unknown":2,"top":[{"value":1195725856,"count":20},{"value":1347769376,"count":12},{"value":1751477360,"count":7},{"value":1094861636,"count":5},{"value":-1,"count":3}]}
+{"sample":false,"generatedAt":null,"days":[],"sent":0,"unknown":0,"top":[]}

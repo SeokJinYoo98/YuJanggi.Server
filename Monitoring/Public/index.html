@@ -14,6 +14,13 @@
 <p id="status" role="status">집계를 불러오는 중입니다.</p>
 <div id="report" hidden>
 <div class="intro"><h1>본문 길이 검증 오류</h1><span id="period"></span></div>
+<section id="waiting" hidden>
+  <span class="clock" aria-hidden="true"></span>
+  <h2>집계 대기 중</h2>
+  <p>2026년 12월 15일부터 유장기 서버의 수신 오류를 집계합니다.</p>
+  <p>첫 집계 예정 시각은 12월 16일 00:10 KST입니다.</p>
+</section>
+<div id="stats" hidden>
 <section class="chart">
 <div class="totals"><div><h2>최근 7일 수신 오류</h2><strong id="total"></strong><small id="coverage"></small></div>
 <div class="other"><div>송신 오류<b id="sent"></b></div><div>출처 미확인<b id="unknown"></b></div></div></div>
@@ -22,5 +29,6 @@
 <section><h2>수신 오류 TOP 5</h2><p>행을 선택하면 수신 값의 해석 근거를 볼 수 있습니다.</p>
 <table><thead><tr><th>수신 값</th><th>횟수</th><th>해석</th></tr></thead><tbody id="values"></tbody></table>
 <p id="empty" hidden>수집한 기간에 수신 오류가 없습니다.</p></section>
-<footer>유장기 서버 · KST 기준 전날까지의 집계입니다. 미수집 날짜는 합계에서 제외합니다.</footer>
+</div>
+<footer><span id="start"></span>전날까지 최대 7일을 표시합니다. 미수집 날짜는 합계에서 제외합니다.</footer>
 </div></main></body></html>

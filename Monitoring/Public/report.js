@@ -55,16 +55,28 @@ function showRow({value, count}) {
 }
 
 function render(data) {
-  el('source').textContent = data.sample ? '샘플 데이터' : '실제 운영 집계';
-  el('timestamp').textContent = '마지막 집계 ' + data.generatedAt.slice(0,16).replace('T',' ') + ' KST';
   const days = data.days;
-  el('period').textContent = days[0].date + ' — ' + days[6].date;
+  if (typeof data.sample !== 'boolean' || !Array.isArray(days) || days.length > 7 ||
+      (!data.sample && days.some(d => d.date < '2026-12-15'))) throw new Error();
+  el('source').textContent = data.sample ? '합성 데이터 시연' : '실제 운영 집계';
+  el('start').textContent = data.sample ? '' : '집계 시작일 2026.12.15 · 매일 00:10 KST 집계 · ';
+  if (!days.length) {
+    el('timestamp').textContent = '집계 시작일 2026.12.15';
+    el('waiting').hidden = false;
+    el('status').hidden = true;
+    el('report').hidden = false;
+    return;
+  }
+  el('timestamp').textContent = '마지막 집계 ' + data.generatedAt.slice(0,16).replace('T',' ') + ' KST';
+  el('period').textContent = days.length === 1 ? days[0].date : days[0].date + ' — ' + days.at(-1).date;
+  el('plot').style.gridTemplateColumns = 'repeat(' + days.length + ',1fr)';
+  el('stats').hidden = false;
   const totals = days.filter(d => d.received !== null).map(d => d.received);
   const total = totals.reduce((sum,n) => sum+n, 0);
-  el('total').textContent = hits(total);
-  el('coverage').textContent = '수집 ' + totals.length + ' / 7일';
-  el('sent').textContent = hits(data.sent);
-  el('unknown').textContent = hits(data.unknown);
+  el('total').textContent = totals.length ? hits(total) : '미수집';
+  el('coverage').textContent = '수집 ' + totals.length + ' / ' + days.length + '일';
+  el('sent').textContent = totals.length ? hits(data.sent) : '—';
+  el('unknown').textContent = totals.length ? hits(data.unknown) : '—';
   const max = Math.max(1,...totals);
   for (const {date, received} of days) {
     const day = node('div', undefined, 'day');
@@ -78,6 +90,7 @@ function render(data) {
     day.append(track, node('span',date.slice(5).replace('-','.')));
     el('plot').append(day);
   }
+  if (!totals.length) el('empty').textContent = '수집된 날짜가 없습니다.';
   data.top.forEach(showRow);
   el('empty').hidden = data.top.length > 0;
   el('status').hidden = true;

@@ -55,6 +55,17 @@ with TemporaryDirectory() as folder:
     for day in days:
         path = staging / (day + ".jsonl")
         path.touch()
+    def initial_window(size):
+        first = (today - timedelta(days=size)).isoformat()
+        run(["dotnet", collector, "--public-files", folder, folder, first],
+            check=True, env=env)
+        data = json.loads(output.read_bytes())
+        assert data["days"] == [{"date": day, "received": None} for day in days[7-size:]]
+        assert (data["generatedAt"] is None) == (size == 0)
+
+    for size in (0, 1, 3, 7):
+        initial_window(size)
+    print("PASS pending, first day, partial and full windows")
     ts = int(datetime.fromisoformat(days[-1] + "T12:00:00+09:00").timestamp()) * 1000000
     lines = []
 
